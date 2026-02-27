@@ -45,7 +45,7 @@ def build_rules_from_template(
     """Return effective per-position allowed bases from a template.
 
     This is a convenience wrapper around
-    :pymethod:`SequenceTemplate.effective_allowed`.
+    :meth:`SequenceTemplate.effective_allowed`.
 
     Args:
         template: The sequence template.

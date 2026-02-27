@@ -53,7 +53,7 @@ def generate_all(
 ) -> Iterator[str]:
     """Lazily yield every valid combinatorial variant of *template*.
 
-    This function uses :pyfunc:`itertools.product` so sequences are
+    This function uses :func:`itertools.product` so sequences are
     produced one at a time without pre-allocating a full list.
 
     Args:
