@@ -152,6 +152,21 @@ template = SequenceTemplate(
     rules=list(st.session_state["rules"]),
 )
 
+# ── Unknown character warnings ───────────────────────────────────────
+unknown_chars = template.find_unknown_characters()
+if unknown_chars:
+    details = ", ".join(
+        f"**'{char}'** at position {pos}" for pos, char in unknown_chars
+    )
+    st.warning(
+        f"⚠️ Unknown character(s) found in the template: {details}. "
+        "These are not valid IUPAC nucleotide codes and will be treated "
+        "as **fixed** (non-variable) at their respective positions. "
+        "Valid IUPAC codes are: **A, T, G, C, R, Y, S, W, K, M, B, D, "
+        "H, V, N** (DNA) or **A, U, G, C, R, Y, S, W, K, M, B, D, H, "
+        "V, N** (RNA)."
+    )
+
 # ── Real-time stats ──────────────────────────────────────────────────
 allowed_map = template.effective_allowed()
 total_est = estimate_total_combinations(allowed_map)
@@ -168,6 +183,39 @@ if total_est > MAX_SAFE_EXPANSION:
         f"threshold ({MAX_SAFE_EXPANSION:,}).  Use **random sampling** to "
         "avoid memory issues."
     )
+
+# ── Variable positions detail ────────────────────────────────────────
+with st.expander("📍 Variable positions detail", expanded=False):
+    st.markdown(
+        "A **variable position** is any position in the template that "
+        "can take more than one nucleotide value.  Variable positions "
+        "arise from two sources:\n\n"
+        "1. **IUPAC ambiguity codes** in the template (e.g. `N` = any "
+        "base, `R` = A or G, `Y` = C or T, etc.).\n"
+        "2. **Explicit variation rules** added via the Rule Builder "
+        "above, which override the template character at the specified "
+        "positions.\n\n"
+        "To **add** variable positions, use IUPAC codes in your "
+        "template or add rules in the Rule Builder.  To **remove** "
+        "variability, replace the IUPAC code with a single base "
+        "(A/T/G/C) or remove the corresponding rule."
+    )
+    if var_pos:
+        rows = []
+        for pos in var_pos:
+            bases = sorted(allowed_map[pos])
+            template_char = base_seq[pos] if pos < len(base_seq) else "?"
+            rows.append(
+                f"| {pos} | `{template_char}` | {', '.join(bases)} | {len(bases)} |"
+            )
+        table = (
+            "| Position (0-based) | Template char | Allowed bases | # Options |\n"
+            "|--------------------|---------------|---------------|-----------|\n"
+            + "\n".join(rows)
+        )
+        st.markdown(table)
+    else:
+        st.info("No variable positions — every position resolves to a single base.")
 
 # ── Generation controls ─────────────────────────────────────────────
 st.markdown("---")
