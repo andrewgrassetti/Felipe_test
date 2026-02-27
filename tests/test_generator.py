@@ -21,6 +21,49 @@ from models.sequence_model import (
 
 
 # ------------------------------------------------------------------
+# Unknown character detection
+# ------------------------------------------------------------------
+
+class TestUnknownCharacters:
+    """Tests for unknown character detection in templates."""
+
+    def test_no_unknowns_in_valid_dna(self) -> None:
+        tmpl = SequenceTemplate(sequence="ATGNR")
+        assert tmpl.find_unknown_characters() == []
+
+    def test_detects_l_character(self) -> None:
+        tmpl = SequenceTemplate(sequence="ATGLC")
+        unknowns = tmpl.find_unknown_characters()
+        assert unknowns == [(3, "L")]
+
+    def test_detects_multiple_unknowns(self) -> None:
+        tmpl = SequenceTemplate(sequence="XLZN")
+        unknowns = tmpl.find_unknown_characters()
+        assert unknowns == [(0, "X"), (1, "L"), (2, "Z")]
+
+    def test_lowercase_input_detected(self) -> None:
+        tmpl = SequenceTemplate(sequence="atglc")
+        unknowns = tmpl.find_unknown_characters()
+        assert unknowns == [(3, "L")]
+
+    def test_no_unknowns_in_valid_rna(self) -> None:
+        tmpl = SequenceTemplate(sequence="AUGCN", mode=SequenceMode.RNA)
+        assert tmpl.find_unknown_characters() == []
+
+    def test_t_is_unknown_in_rna_mode(self) -> None:
+        tmpl = SequenceTemplate(sequence="ATGC", mode=SequenceMode.RNA)
+        unknowns = tmpl.find_unknown_characters()
+        assert unknowns == [(1, "T")]
+
+    def test_fixed_positions_excluded(self) -> None:
+        """Characters at fixed positions are not reported as unknown."""
+        tmpl = SequenceTemplate(sequence="ATLG", fixed_positions={2})
+        unknowns = tmpl.find_unknown_characters()
+        # Position 2 ('L') is fixed, so only non-fixed unknowns reported
+        assert unknowns == []
+
+
+# ------------------------------------------------------------------
 # IUPAC expansion
 # ------------------------------------------------------------------
 

@@ -156,6 +156,20 @@ class SequenceTemplate:
         """Return the appropriate IUPAC mapping for the current mode."""
         return IUPAC_DNA if self.mode == SequenceMode.DNA else IUPAC_RNA
 
+    def find_unknown_characters(self) -> List[Tuple[int, str]]:
+        """Return a list of ``(position, character)`` pairs for characters
+        in the template that are not recognised IUPAC codes.
+
+        Returns:
+            Pairs of 0-based index and the unknown character.
+        """
+        iupac = self.iupac_map
+        return [
+            (idx, char)
+            for idx, char in enumerate(self.sequence.upper())
+            if char not in iupac and idx not in self.fixed_positions
+        ]
+
     def effective_allowed(self) -> Dict[int, FrozenSet[str]]:
         """Compute the effective allowed bases at every position.
 
